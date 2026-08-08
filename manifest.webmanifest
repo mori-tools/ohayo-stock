@@ -1,10 +1,23 @@
 {
-  "name":"おはようSTOCK",
-  "short_name":"おはようSTOCK",
-  "start_url":"./index.html",
-  "display":"standalone",
-  "background_color":"#fffaf6",
-  "theme_color":"#fff7f0",
-  "description":"おはようイラストのストック・使用済み管理ツール",
-  "icons":[]
+  "name": "おはようSTOCK",
+  "short_name": "おはようSTOCK",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fffaf6",
+  "theme_color": "#fff7f0",
+  "description": "おはようイラストのストック・使用済み管理ツール",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
