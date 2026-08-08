@@ -72,4 +72,93 @@ $('#sortSelect').onchange=render;$('#saveMetaBtn').onclick=saveEditor;$('#delete
 // PC/iPadの一部ブラウザでは、ページへ画像を貼り付けても登録できる
 window.addEventListener('paste',e=>{for(const item of e.clipboardData?.items||[]){if(item.type.startsWith('image/')){handleFile(item.getAsFile());break}}});
 
+
+function blobToDataURL(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+async function dataURLToBlob(dataURL){
+  const r=await fetch(dataURL);
+  return await r.blob();
+}
+async function backupAll(){
+  try{
+    const items=await getAll();
+    if(!items.length){toast('バックアップする画像がありません');return}
+    const packed=[];
+    for(const item of items){
+      packed.push({
+        id:item.id,
+        name:item.name,
+        type:item.type,
+        createdAt:item.createdAt,
+        used:item.used,
+        usedAt:item.usedAt,
+        location:item.location||'',
+        season:item.season||'',
+        memo:item.memo||'',
+        image:await blobToDataURL(item.blob)
+      });
+    }
+    const payload={
+      app:'おはようSTOCK',
+      version:4,
+      exportedAt:new Date().toISOString(),
+      count:packed.length,
+      items:packed
+    };
+    const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    const d=new Date();
+    const stamp=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+    a.href=url;
+    a.download=`ohayo-stock-backup-${stamp}.json`;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    toast(`${items.length}件をバックアップしました`);
+  }catch(e){
+    console.error(e);toast('バックアップに失敗しました');
+  }
+}
+async function clearAll(){
+  return new Promise((res,rej)=>{
+    const r=tx('readwrite').clear();
+    r.onsuccess=()=>res();r.onerror=()=>rej(r.error);
+  });
+}
+async function restoreAll(file){
+  try{
+    const payload=JSON.parse(await file.text());
+    if(payload.app!=='おはようSTOCK'||!Array.isArray(payload.items))throw new Error('invalid backup');
+    if(!confirm(`バックアップ ${payload.items.length}件を復元します。\n現在のストックはバックアップ内容に置き換わります。`))return;
+    await clearAll();
+    for(const saved of payload.items){
+      const blob=await dataURLToBlob(saved.image);
+      await addItem({
+        blob,
+        name:saved.name||`ohayo-${Date.now()}.png`,
+        type:saved.type||blob.type||'image/png',
+        createdAt:saved.createdAt||new Date().toISOString(),
+        used:!!saved.used,
+        usedAt:saved.usedAt||null,
+        location:saved.location||'',
+        season:saved.season||'',
+        memo:saved.memo||''
+      });
+    }
+    await render();
+    toast(`${payload.items.length}件を復元しました`);
+  }catch(e){
+    console.error(e);toast('このバックアップは復元できません');
+  }
+}
+$('#backupBtn').onclick=backupAll;
+$('#restoreBtn').onclick=()=>$('#restoreInput').click();
+$('#restoreInput').onchange=e=>{const f=e.target.files[0];if(f)restoreAll(f);e.target.value=''};
+
 (async()=>{db=await openDB();await render();if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}})();

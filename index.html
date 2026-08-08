@@ -17,7 +17,11 @@
       <p class="eyebrow">OHAYO ILLUSTRATION MANAGER</p>
       <h1>おはようSTOCK</h1>
     </div>
-    <button id="addBtn" class="primary">＋ 画像を追加</button>
+    <div class="header-actions">
+      <button id="backupBtn">バックアップ</button>
+      <button id="restoreBtn">復元</button>
+      <button id="addBtn" class="primary">＋ 画像を追加</button>
+    </div>
   </header>
 
   <main>
@@ -55,6 +59,7 @@
   </main>
 
   <input id="fileInput" type="file" accept="image/*" hidden />
+  <input id="restoreInput" type="file" accept=".json,application/json" hidden />
 
   <dialog id="editDialog">
     <form method="dialog" id="editForm">
