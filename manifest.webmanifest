@@ -1,0 +1,10 @@
+{
+  "name":"おはようSTOCK",
+  "short_name":"おはようSTOCK",
+  "start_url":"./index.html",
+  "display":"standalone",
+  "background_color":"#fffaf6",
+  "theme_color":"#fff7f0",
+  "description":"おはようイラストのストック・使用済み管理ツール",
+  "icons":[]
+}
