@@ -148,7 +148,9 @@ function storagePathFor(item){
 async function uploadLocalItem(item){
   const path=storagePathFor(item);
   if(!item.deleted){
-    const {error:upErr}=await sb.storage.from(SUPABASE_BUCKET).upload(path,item.blob,{contentType:item.type||item.blob.type||'image/png',upsert:true,cacheControl:'3600'});
+    const uploadBody = item.blob instanceof Blob ? await item.blob.arrayBuffer() : item.blob;
+    if(!uploadBody || (uploadBody.byteLength !== undefined && uploadBody.byteLength===0)) throw new Error('画像データが空です');
+    const {error:upErr}=await sb.storage.from(SUPABASE_BUCKET).upload(path,uploadBody,{contentType:item.type||item.blob?.type||'image/png',upsert:true,cacheControl:'3600'});
     if(upErr)throw upErr;
   }
   const row={id:item.syncId,user_id:currentUser.id,name:item.name||'',type:item.type||item.blob?.type||'image/png',created_at:item.createdAt||nowIso(),used:!!item.used,used_at:item.usedAt||null,location:item.location||'',season:item.season||'',memo:item.memo||'',storage_path:path,updated_at:item.updatedAt||item.createdAt||nowIso(),deleted:!!item.deleted};
