@@ -20,9 +20,12 @@
     <div class="header-actions">
       <button id="backupBtn">バックアップ</button>
       <button id="restoreBtn">復元</button>
+      <button id="syncBtn">☁︎ 同期</button>
       <button id="addBtn" class="primary">＋ 画像を追加</button>
     </div>
   </header>
+
+  <div class="sync-strip"><span id="syncStatus" data-state="local">ローカルのみ</span><span>既存データは端末にも保持されます</span></div>
 
   <main>
     <section class="summary" aria-label="ストック状況">
@@ -99,7 +102,36 @@
     </article>
   </template>
 
+  <dialog id="syncDialog">
+    <form method="dialog" class="sync-form">
+      <div class="dialog-head">
+        <div><h2>クラウド同期</h2><p class="dialog-lead">Supabaseを使ってiPhone / iPad間で自動同期します。端末内の既存データは削除しません。</p></div>
+        <button value="cancel" class="icon-btn" aria-label="閉じる">×</button>
+      </div>
+      <section class="sync-section">
+        <h3>1. Supabase設定</h3>
+        <label>Project URL<input id="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" /></label>
+        <label>Publishable key / anon key<input id="supabaseKey" type="text" placeholder="sb_publishable_... または anon key" autocomplete="off" /></label>
+        <button type="button" id="saveCloudConfigBtn">設定を保存</button>
+        <p class="sync-help">同梱の「SUPABASE-SETUP.txt」にあるSQLを、SupabaseのSQL Editorで最初に1回だけ実行してください。</p>
+      </section>
+      <section id="authPanel" class="sync-section hidden">
+        <h3>2. 同期アカウント</h3>
+        <div id="loggedOutPanel">
+          <label>メールアドレス<input id="syncEmail" type="email" autocomplete="username" /></label>
+          <label>パスワード<input id="syncPassword" type="password" minlength="6" autocomplete="current-password" /></label>
+          <div class="sync-actions"><button type="button" id="signInBtn" class="primary">ログイン</button><button type="button" id="signUpBtn">初回アカウント作成</button></div>
+        </div>
+        <div id="loggedInPanel" class="hidden">
+          <p>ログイン中：<span id="loggedInEmail"></span></p>
+          <div class="sync-actions"><button type="button" id="syncNowBtn" class="primary">今すぐ同期</button><button type="button" id="signOutBtn">ログアウト</button></div>
+        </div>
+      </section>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>

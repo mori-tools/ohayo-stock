@@ -1,0 +1,114 @@
+おはようSTOCK v5｜Supabase 初回設定
+====================================
+
+目的
+----
+iPhone / iPadで同じストックを自動同期します。
+既存のIndexedDBデータは削除せず、そのまま端末にも残します。
+
+1. Supabaseで無料Projectを1つ作成
+2. SQL Editorを開く
+3. 下記SQLを全て貼り付けて実行
+4. Project Settings / API から
+   - Project URL
+   - Publishable key（表示がない場合は anon public key）
+   をアプリの「☁︎ 同期」に入力
+5. 同期用アカウントを作成し、iPhone / iPadの両方で同じアカウントにログイン
+
+※ service_role key は絶対にアプリへ入力しないでください。
+
+---------------- SQLここから ----------------
+
+create table if not exists public.ohayo_items (
+  id uuid primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  name text not null default '',
+  type text not null default 'image/png',
+  created_at timestamptz not null default now(),
+  used boolean not null default false,
+  used_at timestamptz,
+  location text not null default '',
+  season text not null default '',
+  memo text not null default '',
+  storage_path text not null,
+  updated_at timestamptz not null default now(),
+  deleted boolean not null default false
+);
+
+alter table public.ohayo_items enable row level security;
+
+drop policy if exists "ohayo select own" on public.ohayo_items;
+create policy "ohayo select own" on public.ohayo_items
+for select to authenticated
+using ((select auth.uid()) = user_id);
+
+drop policy if exists "ohayo insert own" on public.ohayo_items;
+create policy "ohayo insert own" on public.ohayo_items
+for insert to authenticated
+with check ((select auth.uid()) = user_id);
+
+drop policy if exists "ohayo update own" on public.ohayo_items;
+create policy "ohayo update own" on public.ohayo_items
+for update to authenticated
+using ((select auth.uid()) = user_id)
+with check ((select auth.uid()) = user_id);
+
+drop policy if exists "ohayo delete own" on public.ohayo_items;
+create policy "ohayo delete own" on public.ohayo_items
+for delete to authenticated
+using ((select auth.uid()) = user_id);
+
+grant select, insert, update, delete on public.ohayo_items to authenticated;
+
+insert into storage.buckets (id, name, public)
+values ('ohayo-stock', 'ohayo-stock', false)
+on conflict (id) do update set public=false;
+
+drop policy if exists "ohayo storage select own" on storage.objects;
+create policy "ohayo storage select own" on storage.objects
+for select to authenticated
+using (
+  bucket_id = 'ohayo-stock'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
+drop policy if exists "ohayo storage insert own" on storage.objects;
+create policy "ohayo storage insert own" on storage.objects
+for insert to authenticated
+with check (
+  bucket_id = 'ohayo-stock'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
+drop policy if exists "ohayo storage update own" on storage.objects;
+create policy "ohayo storage update own" on storage.objects
+for update to authenticated
+using (
+  bucket_id = 'ohayo-stock'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+)
+with check (
+  bucket_id = 'ohayo-stock'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
+drop policy if exists "ohayo storage delete own" on storage.objects;
+create policy "ohayo storage delete own" on storage.objects
+for delete to authenticated
+using (
+  bucket_id = 'ohayo-stock'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
+---------------- SQLここまで ----------------
+
+同期仕様
+--------
+・画像追加：端末へ即保存 → Supabaseへ自動アップロード
+・使用済み/未使用：自動同期
+・ロケーション/季節/メモ：自動同期
+・削除：削除記録を同期し、別端末から画像が復活しないようにする
+・オフライン：端末側で操作可能。オンライン復帰時に自動同期
+・初回移行：v4の既存IndexedDB画像に同期IDを付けてクラウドへコピー
+・競合：更新日時が新しい方を採用
+・バックアップ：従来どおりJSONバックアップも利用可能

@@ -35,3 +35,8 @@ dialog{border:0;border-radius:20px;width:min(520px,calc(100% - 28px));padding:0;
 .header-actions{display:flex;gap:10px;align-items:center}
 .header-actions button:not(.primary){background:#fff;border:1px solid #e8ddd5;color:#5d514a;padding:12px 16px;border-radius:14px;font:inherit}
 @media(max-width:700px){.header-actions{flex-wrap:wrap;justify-content:flex-end}.header-actions button{padding:10px 12px}}
+.sync-strip{display:flex;justify-content:center;gap:12px;align-items:center;padding:7px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+#syncStatus{font-weight:700;color:var(--text)}
+#syncStatus[data-state="ok"]{color:#39734c}#syncStatus[data-state="error"]{color:var(--danger)}#syncStatus[data-state="syncing"]{color:var(--accent-dark)}
+.sync-form{padding:18px}.dialog-lead{font-size:12px;color:var(--muted);margin:4px 32px 0 0;line-height:1.5}.sync-section{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.sync-section h3{font-size:14px;margin:0 0 10px}.sync-section>button{margin-top:12px;border:1px solid var(--line);background:white;border-radius:10px;padding:10px 12px}.sync-actions{display:flex;gap:8px;margin-top:12px}.sync-actions button{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 12px}.sync-actions .primary{background:var(--accent);border-color:var(--accent);color:#fff}.sync-help{font-size:11px;line-height:1.5;color:var(--muted);margin-bottom:0}
+@media(max-width:700px){.sync-strip{justify-content:space-between}.sync-strip span:last-child{display:none}}
