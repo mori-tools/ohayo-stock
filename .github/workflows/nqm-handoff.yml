@@ -1,0 +1,36 @@
+name: NQM Temporary Handoff
+
+on:
+  push:
+    paths:
+      - ".github/workflows/nqm-handoff.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  handoff:
+    runs-on: windows-latest
+    steps:
+      - name: Download package
+        shell: pwsh
+        run: |
+          curl.exe -sS -X POST -o ".\Notion_Quick_Memo_Windows_x64.zip" "https://temp.sh/pcSQo/Notion_Quick_Memo_Windows_x64.zip"
+          $f = Get-Item ".\Notion_Quick_Memo_Windows_x64.zip"
+          if ($f.Length -lt 60000000) { throw "Downloaded package is too small: $($f.Length)" }
+          Write-Host "NQM_SIZE=$($f.Length)"
+
+      - name: Publish temporary public release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "nqm-temporary-handoff"
+          gh release delete $tag --repo "${{ github.repository }}" --cleanup-tag --yes 2>$null
+          gh release create $tag `
+            ".\Notion_Quick_Memo_Windows_x64.zip" `
+            --repo "${{ github.repository }}" `
+            --target "${{ github.sha }}" `
+            --title "NQM Temporary Handoff" `
+            --notes "Temporary package handoff." `
+            --prerelease
